@@ -1,4 +1,5 @@
 use winapi::shared::windef::HWND;
+use winapi::shared::minwindef::WPARAM;
 use crate::win32::base_helper::{to_utf16, from_utf16};
 use crate::win32::window_helper as wh;
 use crate::Font;
@@ -19,24 +20,18 @@ pub struct ComboBox<D: Display+Default> {
 
 impl<D: Display+Default> ComboBox<D> {
 
-    /// Return the font of the control
-    pub fn font(&self) -> Option<Font> {
+    /// Remove the item at the selected index and returns it.
+    /// Panic of the index is out of bounds
+    pub fn remove(&self, index: usize) -> D {
+        use winapi::um::winuser::CB_DELETESTRING;
+
         if self.handle.blank() { panic!(NOT_BOUND); }
         let handle = self.handle.hwnd().expect(BAD_HANDLE);
 
-        let font_handle = wh::get_window_font(handle);
-        if font_handle.is_null() {
-            None
-        } else {
-            Some(Font { handle: font_handle })
-        }
-    }
+        wh::send_message(handle, CB_DELETESTRING, index as WPARAM, 0);
 
-    /// Set the font of the control
-    pub fn set_font(&self, font: Option<&Font>) {
-        if self.handle.blank() { panic!(NOT_BOUND); }
-        let handle = self.handle.hwnd().expect(BAD_HANDLE);
-        unsafe { wh::set_window_font(handle, font.map(|f| f.handle), true); }
+        let mut col_ref = self.collection.borrow_mut();
+        col_ref.remove(index)
     }
 
     /// Sort the inner collection by the display value of it's items and update the view
@@ -115,7 +110,7 @@ impl<D: Display+Default> ComboBox<D> {
     }
 
     /// Set the currently selected item in the combobox.
-    /// Do nothing if the index is out of bound
+    /// Does nothing if the index is out of bound
     /// If the value is None, remove the selected value
     pub fn set_selection(&self, index: Option<usize>) {
         use winapi::um::winuser::CB_SETCURSEL;
@@ -235,9 +230,42 @@ impl<D: Display+Default> ComboBox<D> {
         col
     }
 
+    /// Return the number of items in the control. NOT the inner rust collection
+    pub fn len(&self) -> usize {
+        use winapi::um::winuser::CB_GETCOUNT;
+
+        if self.handle.blank() { panic!(NOT_BOUND); }
+        let handle = self.handle.hwnd().expect(BAD_HANDLE);
+
+        let count = wh::send_message(handle, CB_GETCOUNT, 0, 0);
+
+        count as usize
+    }
+
     //
     // Common control functions
     //
+
+    /// Return the font of the control
+    pub fn font(&self) -> Option<Font> {
+        if self.handle.blank() { panic!(NOT_BOUND); }
+        let handle = self.handle.hwnd().expect(BAD_HANDLE);
+
+        let font_handle = wh::get_window_font(handle);
+        if font_handle.is_null() {
+            None
+        } else {
+            Some(Font { handle: font_handle })
+        }
+    }
+
+    /// Set the font of the control
+    pub fn set_font(&self, font: Option<&Font>) {
+        if self.handle.blank() { panic!(NOT_BOUND); }
+        let handle = self.handle.hwnd().expect(BAD_HANDLE);
+        unsafe { wh::set_window_font(handle, font.map(|f| f.handle), true); }
+    }
+
     
     /// Return true if the control currently has the keyboard focus
     pub fn focus(&self) -> bool {
