@@ -5,6 +5,7 @@
     Cloning will increase the ref count and dropping the brush resource will decrease it.
 */
 use winapi::um::d2d1::{ID2D1SolidColorBrush};
+use winapi::shared::d3d9types::D3DCOLORVALUE;
 use crate::win32::canvas;
 use super::{Color, BrushProperties, Matrix3x2F};
 use std::ops::Deref;
@@ -20,16 +21,18 @@ pub struct SolidBrush {
 impl SolidBrush {
 
     /// Create a new solid brsuh with the specified color and the specified properties
-    pub fn new<T>(canvas: &T, color: Color, properties: BrushProperties) -> SolidBrush 
+    pub fn new<T>(canvas: &T, color: Color, properties: &BrushProperties) -> SolidBrush 
         where T: Deref<Target = canvas::CanvasRenderer>
     {
         let renderer = &canvas;
         let handle = unsafe {
             let target = &mut *renderer.render_target;
             let mut out: *mut ID2D1SolidColorBrush = ptr::null_mut();
+            let color: D3DCOLORVALUE = color.into();
+
             target.CreateSolidColorBrush(
-                &color as *const Color,
-                &properties as *const BrushProperties,
+                &color,
+                properties,
                 (&mut out) as *mut *mut ID2D1SolidColorBrush
             );
 
@@ -48,7 +51,7 @@ impl SolidBrush {
         SolidBrush::new(
             canvas,
             color,
-            BrushProperties { opacity: 1.0, transform: Matrix3x2F{ matrix: [[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]]  }  }
+            &BrushProperties { opacity: 1.0, transform: Matrix3x2F{ matrix: [[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]]  }  }
         )
     }
 
@@ -58,12 +61,13 @@ impl SolidBrush {
     /// Return the color of the brush. Panic if the resource is not bound.
     pub fn color(&self) -> Color {
         if self.is_null() { panic!("Resources is not bound to a render target") }
-        unsafe { (&*self.handle).GetColor() }
+        Color::from(unsafe { (&*self.handle).GetColor() })
     }
 
     /// Sets the color of the brush. Panic if the resource is not bound.
     pub fn set_color(&self, color: Color) {
         if self.is_null() { panic!("Resources is not bound to a render target") }
+        let color: D3DCOLORVALUE = color.into();
         unsafe { (&*self.handle).SetColor(&color); }
     }
 
