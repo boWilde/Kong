@@ -55,14 +55,14 @@ impl<S: Clone+Into<String>, ID: Hash+Clone> ControlT<ID> for ButtonT<S, ID> {
     fn type_id(&self) -> TypeId { TypeId::of::<Button>() }
 
     fn events(&self) -> Vec<Event> {
-        vec![Event::Destroyed, Event::Clicked]
+        vec![Event::Destroyed, Event::Click, Event::DoubleClick, Event::Focus]
     }
 
     fn build(&self, ui: &Ui<ID>) -> Result<Box<Control>, Error> {
         use low::window_helper::{WindowParams, build_window, set_window_font, handle_of_window, handle_of_font};
-        use winapi::{DWORD, WS_VISIBLE, WS_DISABLED, WS_CHILD, BS_NOTIFY};
+        use winapi::{DWORD, WS_VISIBLE, WS_DISABLED, WS_CHILD, BS_NOTIFY, BS_TEXT};
 
-        let flags: DWORD = WS_CHILD | BS_NOTIFY |
+        let flags: DWORD = WS_CHILD | BS_NOTIFY | BS_TEXT |
         if self.visible    { WS_VISIBLE }   else { 0 } |
         if self.disabled   { WS_DISABLED }  else { 0 };
 
@@ -72,7 +72,6 @@ impl<S: Clone+Into<String>, ID: Hash+Clone> ControlT<ID> for ButtonT<S, ID> {
             Err(e) => { return Err(e); }
         };
 
-        // Get the font handle (if any)
         // Get the font handle (if any)
         let font_handle: Option<HFONT> = match self.font.as_ref() {
             Some(font_id) => 
@@ -110,6 +109,8 @@ pub struct Button {
 }
 
 impl Button {
+    pub fn get_text(&self) -> String { unsafe{ ::low::window_helper::get_window_text(self.handle) } }
+    pub fn set_text<'a>(&self, text: &'a str) { unsafe{ ::low::window_helper::set_window_text(self.handle, text); } }
     pub fn get_visibility(&self) -> bool { unsafe{ ::low::window_helper::get_window_visibility(self.handle) } }
     pub fn set_visibility(&self, visible: bool) { unsafe{ ::low::window_helper::set_window_visibility(self.handle, visible); }}
     pub fn get_position(&self) -> (i32, i32) { unsafe{ ::low::window_helper::get_window_position(self.handle) } }
