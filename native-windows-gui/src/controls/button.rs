@@ -20,8 +20,8 @@ bitflags! {
 }
 
 /**
-A push button is a rectangle containing an application-defined text label, an icon, or a bitmap
-that indicates what the button does when the user selects it.
+A push button is a rectangle containing an application-defined text label.
+Use `ImageButton` if you need to have a button that contains an icon or a bitmap.
 */
 #[derive(Default, Debug)]
 pub struct Button {
