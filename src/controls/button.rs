@@ -28,6 +28,18 @@ use controls::{Control, ControlT, AnyHandle};
 use error::Error;
 use events::Event;
 
+/**
+    A template that creates a standard button
+
+    Members:  
+    • text: The text of the button
+    • position: The start position of the button
+    • size: The start size of the button
+    • visible: If the button should be visible to the user32
+    • disabled: If the user can or can't click on the button
+    • parent: The button parent
+    • font: The button font. If None, the the system default
+*/
 #[derive(Clone)]
 pub struct ButtonT<S: Clone+Into<String>, ID: Hash+Clone> {
     pub text: S,
@@ -91,6 +103,9 @@ impl<S: Clone+Into<String>, ID: Hash+Clone> ControlT<ID> for ButtonT<S, ID> {
     }
 }
 
+/**
+    A standard button
+*/
 pub struct Button {
     handle: HWND
 }
