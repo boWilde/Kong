@@ -7,6 +7,9 @@ use std::char;
 const NOT_BOUND: &'static str = "TextInput is not yet bound to a winapi object";
 const BAD_HANDLE: &'static str = "INTERNAL ERROR: TextInput handle is not HWND!";
 
+
+/// An edit control is a rectangular control window to permit the user to enter and edit text by typing on the keyboard
+/// This control only allow a single line input. For block of text, use `TextBox`.
 #[derive(Default, Debug)]
 pub struct TextInput {
     pub handle: ControlHandle
