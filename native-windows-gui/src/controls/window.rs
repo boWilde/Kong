@@ -14,6 +14,23 @@ const BAD_HANDLE: &'static str = "INTERNAL ERROR: Window handle is not HWND!";
 
 
 bitflags! {
+
+    /**
+        The window flags. 
+
+        Example: `WindowFlags::MAIN_WINDOW | WindowFlags::VISIBLE`
+
+        Window flags:
+        * MAIN_WINDOW: Combine all the top level system window decoration: A title, a system menu, a resizable frame, and the close, minimize, maximize buttons
+        * WINDOW:  A window with a title, a system menu, a close button, and a non resizable border. 
+        * MINIMIZE_BOX: Includes a minimize button
+        * MAXIMIZE_BOX: Includes a maximize button
+        * SYS_MENU: Includes a system menu when the user right click the window header
+        * MAXIMIZED: Create the window as maximized
+        * MINIMIZED: Create the window as minimized
+        * RESIZABLE: Add a resizable border
+        * VISIBLE: Show the window right away
+    */
     pub struct WindowFlags: u32 {
         const MAIN_WINDOW = WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_THICKFRAME | WS_MAXIMIZEBOX;
         const WINDOW = WS_CAPTION | WS_SYSMENU;
@@ -31,7 +48,7 @@ bitflags! {
 /**
     A basic top level window. At least one top level window is required to make a NWG application.
 */
-#[derive(Default, Debug)]
+#[derive(Default)]
 pub struct Window {
     pub handle: ControlHandle
 }

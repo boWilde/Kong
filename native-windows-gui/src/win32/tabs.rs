@@ -20,7 +20,7 @@ pub fn create_tab_classes() -> Result<(), NwgError>  {
     if hmod.is_null() { return Err(NwgError::initialization("GetModuleHandleW failed")); }
 
     unsafe { 
-        build_sysclass(hmod, TAB_CLASS_ID, Some(tab_proc), Some(COLOR_BTNFACE as HBRUSH))?;
+        build_sysclass(hmod, TAB_CLASS_ID, Some(tab_proc), Some(COLOR_BTNFACE as HBRUSH), None)?;
     }
 
     Ok(())
