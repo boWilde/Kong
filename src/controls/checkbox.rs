@@ -22,21 +22,13 @@ use std::hash::Hash;
 use std::any::TypeId;
 
 use winapi::{HWND, HFONT};
+use user32::SendMessageW;
 
 use ui::Ui;
 use controls::{Control, ControlT, ControlType, AnyHandle};
 use error::Error;
 use events::Event;
-
-/**
-    Checkbox checkstate
-*/
-#[derive(Clone)]
-pub enum CheckState {
-    Checked,
-    Unchecked,
-    Indeterminate // Tristate only
-}
+use defs::CheckState;
 
 /**
     A template that creates a standard checkbox
@@ -127,6 +119,26 @@ pub struct CheckBox {
 }
 
 impl CheckBox {
+
+    /**
+        Get the checkstate of the checkbox
+    */
+    pub fn get_checkstate(&self) -> CheckState {
+        use low::defs::{BM_GETCHECK, BST_CHECKED, BST_UNCHECKED};
+        match unsafe{ SendMessageW(self.handle, BM_GETCHECK, 0 , 0) as u32 } {
+            BST_CHECKED => CheckState::Checked,
+            BST_UNCHECKED => CheckState::Unchecked,
+            _ => CheckState::Indeterminate
+        }
+    }
+
+    /**
+        Set the checkstate of the checkbox
+    */
+    pub fn set_checkstate(&self, check: CheckState) {
+        unsafe{ set_checkstate(self.handle, &check); }
+    }
+
     pub fn get_text(&self) -> String { unsafe{ ::low::window_helper::get_window_text(self.handle) } }
     pub fn set_text<'a>(&self, text: &'a str) { unsafe{ ::low::window_helper::set_window_text(self.handle, text); } }
     pub fn get_visibility(&self) -> bool { unsafe{ ::low::window_helper::get_window_visibility(self.handle) } }
