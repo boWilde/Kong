@@ -5,6 +5,10 @@ use super::ControlHandle;
 const NOT_BOUND: &'static str = "Button is not yet bound to a winapi object";
 const BAD_HANDLE: &'static str = "INTERNAL ERROR: Button handle is not HWND!";
 
+/**
+A push button is a rectangle containing an application-defined text label, an icon, or a bitmap
+that indicates what the button does when the user selects it.
+*/
 #[derive(Default, Debug)]
 pub struct Button {
     pub handle: ControlHandle
