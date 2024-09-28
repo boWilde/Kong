@@ -36,6 +36,7 @@ impl<ID: Eq+Clone+Hash > ControlTemplate<ID> for Button<ID> {
             position: self.position.clone(),
             visible: true,
             resizable: false,
+            extra_style: 0,
             class: Some("BUTTON".to_string()),
             parent: Some(self.parent.clone())
         };
