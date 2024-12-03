@@ -21,6 +21,7 @@ use winapi::{HWND, BS_NOTIFY, BS_LEFT, BS_RIGHT, BS_TOP, BS_CENTER, BS_BOTTOM};
     * size: The button size (width, height) in pixels
     * position: The button position (x, y) in the parent control
     * parent: The control parent
+    * text_align: text alignment inside the button
 */
 pub struct Button<ID: Eq+Clone+Hash> {
     pub text: String,
@@ -60,7 +61,7 @@ impl<ID: Eq+Clone+Hash > ControlTemplate<ID> for Button<ID> {
     }
 
     fn supported_events(&self) -> Vec<Event> {
-        vec![Event::ButtonClick, Event::Focus]
+        vec![Event::ButtonClick, Event::Focus, Event::MouseUp]
     }
 
     fn evaluator(&self) -> ::ActionEvaluator<ID> {
