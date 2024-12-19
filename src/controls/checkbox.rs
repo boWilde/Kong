@@ -7,15 +7,13 @@ use controls::ControlTemplate;
 use controls::base::{WindowBase, create_base, set_window_text, get_window_text,
  get_window_pos, set_window_pos, get_window_size, set_window_size, get_window_parent,
  set_window_parent, send_message, get_window_enabled, set_window_enabled, 
- get_window_visibility, set_window_visibility};
+ get_window_visibility, set_window_visibility, get_check_state, set_check_state};
 use actions::{Action, ActionReturn};
-use constants::{CheckState, HTextAlign, VTextAlign};
+use constants::{HTextAlign, VTextAlign};
 use events::Event;
 
 use winapi::{HWND, BS_AUTOCHECKBOX, BS_NOTIFY, BS_AUTO3STATE, WPARAM, BS_LEFT, BS_RIGHT,
   BS_TOP, BS_CENTER, BS_BOTTOM, BS_RIGHTBUTTON};
-
-use constants::{BM_GETSTATE, BST_CHECKED, BST_INDETERMINATE, BST_UNCHECKED, BM_SETCHECK};
 
 /**
     Configuration properties to create simple checkbox
@@ -94,27 +92,4 @@ impl<ID: Eq+Clone+Hash > ControlTemplate<ID> for CheckBox<ID> {
         })
     }
 
-}
-
-fn get_check_state<ID: Eq+Clone+Hash >(handle: HWND) -> ActionReturn<ID> {
-    let state = send_message(handle, BM_GETSTATE, 0, 0) as u32;
-    let state = if state & BST_CHECKED != 0 {
-        CheckState::Checked
-    } else if state & BST_INDETERMINATE != 0 {
-        CheckState::Indeterminate
-    } else {
-        CheckState::Unchecked
-    };
-
-    ActionReturn::CheckState(state)
-}
-
-fn set_check_state<ID: Eq+Clone+Hash >(handle: HWND, state: CheckState) -> ActionReturn<ID> {
-    let state = match state {
-        CheckState::Checked => BST_CHECKED,
-        CheckState::Indeterminate => BST_INDETERMINATE,
-        CheckState::Unchecked => BST_UNCHECKED
-    };
-    send_message(handle, BM_SETCHECK, state as WPARAM, 0);
-    ActionReturn::None
 }
