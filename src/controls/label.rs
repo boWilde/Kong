@@ -19,11 +19,11 @@ use winapi::{HWND};
 /**
     Configuration properties to create simple label
 
-    * text: The button text
-    * size: The button size (width, height) in pixels
-    * position: The button position (x, y) in the parent control
+    * text: The label text
+    * size: The label size (width, height) in pixels
+    * position: The label position (x, y) in the parent control
     * parent: The control parent
-    * text_align: text alignment inside the button
+    * text_align: The label text alignment
 */
 pub struct Label<ID: Eq+Clone+Hash> {
     pub text: String,
@@ -48,7 +48,7 @@ impl<ID: Eq+Clone+Hash > ControlTemplate<ID> for Label<ID> {
             position: self.position.clone(),
             visible: true,
             resizable: false,
-            extra_style: SS_NOTIFY | SS_SIMPLE | h_align,
+            extra_style: SS_NOTIFY | h_align,
             class: Some("STATIC".to_string()),
             parent: Some(self.parent.clone())
         };
@@ -57,7 +57,7 @@ impl<ID: Eq+Clone+Hash > ControlTemplate<ID> for Label<ID> {
     }
 
     fn supported_events(&self) -> Vec<Event> {
-        vec![Event::MouseUp, Event::MouseDown, Event::Removed]
+        vec![Event::MouseUp, Event::MouseDown, Event::Removed, Event::Click]
     }
 
     fn evaluator(&self) -> ::ActionEvaluator<ID> {
