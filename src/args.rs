@@ -18,8 +18,15 @@
 use std::hash::Hash;
 use std::any::{Any, TypeId};
 
+use controls::ControlT;
+
 pub struct PackUserValueArgs<ID: Hash+Clone> {
     pub id: ID,
     pub tid: TypeId,
     pub value: Box<Any>
+}
+
+pub struct PackControlArgs<ID: Hash+Clone> {
+    pub id: ID,
+    pub value: Box<ControlT>
 }
