@@ -24,6 +24,7 @@ pub use self::window::{WindowT, Window};
 
 use std::any::TypeId;
 
+use events::Event;
 use args::AnyHandle;
 use error::Error;
 
@@ -35,6 +36,8 @@ pub trait ControlT {
     fn type_id(&self) -> TypeId;
 
     fn build(&self) -> Result<Box<Control>, Error>;
+
+    fn events(&self) -> Vec<Event> { Vec::new() }
 }
 
 /**
